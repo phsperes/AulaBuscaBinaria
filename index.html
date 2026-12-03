@@ -30,8 +30,8 @@ ul{padding-left:1.2rem}li{margin:.3rem 0}
 button{font:inherit;background:var(--btn);color:var(--btnt);border:0;border-radius:6px;padding:.55rem 1rem;cursor:pointer}
 button.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 button:disabled{cursor:default}
-:is(button,input,textarea,a):focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-input,textarea{font:inherit;padding:.45rem .6rem;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+:is(button,input,textarea,select,a):focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,textarea,select{font:inherit;padding:.45rem .6rem;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 input{width:6.5rem}textarea{width:100%;max-width:46rem;min-height:3.4rem}
 .g{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 .big{font:800 clamp(2rem,5vw,3.4rem) "Bricolage Grotesque",sans-serif}
@@ -41,6 +41,7 @@ th{background:var(--btn);color:var(--btnt)}
 td input{width:5rem}
 .lst{display:flex;flex-wrap:wrap;gap:4px}
 .lst span{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.15rem .5rem;text-align:center;min-width:2.6rem}.lst small{display:block;opacity:.7;font-size:.75rem}
+.lst span.off{opacity:.4;background:var(--off)}.lst span.mid{background:var(--hl);color:#14232B;border-color:#14232B;font-weight:700}
 .ok{border-color:var(--ok)!important;background:var(--okbg)!important;color:var(--ink)!important}
 .bad{border-color:var(--bad)!important;background:var(--badbg)!important;color:var(--ink)!important}
 pre{background:#14232B;color:#fff;padding:1rem 1.2rem;border-radius:8px;overflow:auto;margin:0;font-size:.95rem;max-width:100%}
@@ -61,7 +62,7 @@ small{opacity:.8}
 <h1>Busca sequencial × busca binária</h1>
 <p class="lead">Quantas tentativas para achar um nome numa lista telefônica de 1 milhão de nomes?</p>
 <div class="g"><button id="hb">Ver a resposta</button><b class="big" id="ha" hidden>20</b></div>
-<small>Paulo Henrique Peres · Educação em Computação · 03/12/2026</small>
+<small>Paulo Henrique · Educação em Computação · 03/12/2026</small>
 </section>
 
 <section id="s1">
@@ -79,7 +80,7 @@ small{opacity:.8}
 </section>
 
 <section id="s3">
-<span class="tag">Teoria · passo 1 de 3</span>
+<span class="tag">Teoria · passo 1 de 5</span>
 <h2>Busca sequencial: olhar um por um</h2>
 <ul><li>Percorre a lista do início ao fim, comparando cada elemento com o valor procurado.</li><li>Funciona em qualquer lista, ordenada ou não.</li><li>Pior caso: n comparações, custo O(n).</li></ul>
 <div class="cells" id="seq" aria-hidden="true"></div>
@@ -87,11 +88,21 @@ small{opacity:.8}
 </section>
 
 <section id="s4">
-<span class="tag">Teoria · passo 2 de 3</span>
+<span class="tag">Teoria · passo 2 de 5</span>
 <h2>Busca binária: descartar metade a cada passo</h2>
 <p class="call">Pré-condição: a lista precisa estar ordenada.</p>
 <ul><li>Compare o valor com o elemento do meio.</li><li>Maior: descarte a esquerda. Menor: descarte a direita.</li><li>meio = (início + fim) ÷ 2, arredondado para baixo.</li></ul>
 <div id="half" aria-label="Uma lista de 16 itens cai para 8, 4, 2 e 1"></div>
+</section>
+
+<section id="sA">
+<span class="tag">Teoria · passo 3 de 5</span>
+<h2>Exemplo guiado: acompanhe a busca</h2>
+<p>Lista ordenada de 15 itens. O destaque amarelo é o meio; o cinza é o que já foi descartado.</p>
+<div class="g"><label>Valor procurado: <select id="sx"><option value="27">27</option><option value="90">90</option><option value="50">50 (não está na lista)</option></select></label></div>
+<div class="lst" id="sl"></div>
+<p id="st" role="status" style="font-weight:700"></p>
+<div class="g"><button class="alt" id="sp">Voltar</button><button id="sn">Próximo passo</button></div>
 </section>
 
 <section id="s5">
@@ -107,11 +118,22 @@ small{opacity:.8}
 <p id="trm" role="status"></p>
 </section>
 
+<section id="sB">
+<span class="tag">Teoria · passo 4 de 5</span>
+<h2>Valor ausente, lista desordenada e casos extremos</h2>
+<div class="cards">
+<div><b>E se o valor não existe?</b><p>A busca para quando o início passa do fim. Procurando o 50: meio 7 (40), 11 (68), 9 (53) e 8 (46). Depois, início = 9 e fim = 8. São 4 comparações, e o retorno é −1.</p><p><button class="alt" id="s50">Ver o 50 no exemplo guiado</button></p></div>
+<div><b>Por que a lista precisa estar ordenada?</b><p>Na lista desordenada [5, 1, 9, 2, 7], procure o 1, que está lá. Meio = 2 (9): 9 &gt; 1, então fim = 1. Meio = 0 (5): 5 &gt; 1, então fim = −1. Retorna −1, embora o 1 exista. Sem ordem, “maior” e “menor” enganam.</p></div>
+<div><b>Casos extremos</b><ul><li>1 elemento: início = fim = meio = 0, uma comparação.</li><li>Lista vazia: fim = −1, o laço nem começa e retorna −1.</li><li>Valores repetidos: em [4, 7, 7, 7, 9], buscando o 7, o meio é o índice 2 e retorna 2, não a primeira posição (1).</li></ul></div>
+</div>
+</section>
+
 <section id="s6">
-<span class="tag">Teoria · passo 3 de 3</span>
+<span class="tag">Teoria · passo 5 de 5</span>
 <h2>Dobrar n custa só +1 comparação</h2>
 <table><tr><th>Tamanho (n)</th><th>Sequencial</th><th>Binária</th></tr><tr><td>100</td><td>100</td><td>7</td></tr><tr><td>1.000</td><td>1.000</td><td>10</td></tr><tr><td>1.000.000</td><td>1.000.000</td><td>20</td></tr></table>
 <p><b>Sequencial: O(n). Binária: O(log n).</b> A binária exige lista ordenada, e ordenar tem um custo único. Pior caso da binária: menor k tal que 2<sup>k</sup> ≥ n + 1.</p>
+<p><b>Por que log n?</b> Quantas vezes dá para dividir 100 por 2 até sobrar 1 item? 100 → 50 → 25 → 12 → 6 → 3 → 1: seis divisões, mais a comparação final, são 7. Dobrando n, entra só mais uma divisão.</p>
 </section>
 
 <section id="s7">
@@ -142,7 +164,7 @@ small{opacity:.8}
 
 <section id="s9">
 <span class="tag">Atividade 6 · quiz relâmpago · 3 min</span>
-<h2>5 perguntas, 30 segundos cada</h2>
+<h2>5 perguntas, 20 segundos cada</h2>
 <div id="quiz"></div>
 <p class="call">Dividir para conquistar: cada passo descarta metade do problema.</p>
 <p><a href="#s1">Voltar aos objetivos</a></p>
@@ -181,6 +203,21 @@ const ins=$$('#s5 input[data-a]');
 $('#tc').onclick=()=>{let ok=0;ins.forEach(i=>{const v=i.value.trim(),g=v==i.dataset.a;i.classList.toggle('ok',g);i.classList.toggle('bad',!g&&v!=='');ok+=g});
 $('#trm').textContent=ok+' de '+ins.length+' campos corretos.'+(ok==ins.length?' Achou o 53 no índice 9, em 3 comparações. A sequencial faria 10.':'')};
 $('#tg').onclick=()=>{ins.forEach(i=>i.value=i.dataset.a);$('#tc').click()};
+/* exemplo guiado */
+const V=[3,8,12,15,21,27,34,40,46,53,61,68,75,82,90];
+function trace(x){const r=[];let i=0,f=V.length-1;while(i<=f){const m=(i+f)>>1,v=V[m];
+const d=v==x?'Encontrado no índice '+m+'.':v<x?x+' > '+v+': o valor está à direita, então início = '+(m+1)+'.':x+' < '+v+': o valor está à esquerda, então fim = '+(m-1)+'.';
+r.push({i,f,m,v,d});if(v==x)break;if(v<x)i=m+1;else f=m-1}
+if(r[r.length-1].v!=x)r.push({i,f,end:1,d:'Início ('+i+') passou do fim ('+f+'): o '+x+' não está na lista. Retorna −1.'});return r}
+let T=trace(27),p=0;
+function draw(){const s=T[p],box=$('#sl');box.innerHTML='';
+V.forEach((v,k)=>{const e=el('span',v);e.prepend(el('small',k));if(k<s.i||k>s.f)e.className='off';else if(k==s.m)e.className='mid';box.append(e)});
+$('#st').textContent=s.end?s.d:'Passo '+(p+1)+': início = '+s.i+', fim = '+s.f+', meio = '+s.m+', v['+s.m+'] = '+s.v+'. '+s.d;
+$('#sp').disabled=p==0;$('#sn').disabled=p==T.length-1}
+$('#sx').onchange=()=>{T=trace(+$('#sx').value);p=0;draw()};
+$('#sp').onclick=()=>{p--;draw()};$('#sn').onclick=()=>{p++;draw()};
+$('#s50').onclick=()=>{$('#sx').value='50';$('#sx').onchange();$('#sA').scrollIntoView()};
+draw();
 /* A4 */
 $('#rb').onclick=()=>{$('#ra').hidden=false};
 /* quizzes: a primeira opção é a correta */
